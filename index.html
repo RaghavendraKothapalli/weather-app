@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clothesline: weather you can hang washing by</title>
+<meta name="description" content="Live weather for any town, shown as washing on a terrace that moves with the real wind. Tells you when clothes will dry, when it will rain and when it is nice outside.">
+<meta name="theme-color" content="#5ea6e0">
+<meta property="og:title" content="Clothesline: weather you can hang washing by"><meta property="og:description" content="A live sky, washing that moves with the real wind, and straight answers about your day."><meta property="og:type" content="website">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./">Clothesline</a>
+  <div class="find" id="find">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+    <input id="q" type="text" placeholder="Search a town or city" aria-label="Search a town or city" role="combobox" aria-expanded="false" aria-controls="list" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <div id="panel" hidden><p id="panelHead"></p><ul id="list" role="listbox" aria-label="Places"></ul></div>
+  </div>
+  <button class="ic" id="here" title="Use my location" aria-label="Use my location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" class="dot"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+  <button class="ic unit" id="unit" aria-label="Switch to Fahrenheit">°C</button>
+</header>
+
+<main>
+<section class="sky" id="sky" aria-label="Current weather">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="now">
+    <h1><span id="place">Finding the weather</span><button id="save" aria-pressed="false" aria-label="Save this place" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.8 1-5.9L3.5 9.800l5.900-.8z"/></svg></button></h1>
+    <p class="when" id="when">&nbsp;</p>
+    <p class="temp" id="temp">&nbsp;</p>
+    <p class="say" id="say">&nbsp;</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet" aria-label="The day, hour by hour">
+  <div class="notice" id="notice" role="status" hidden></div>
+  <div class="days" id="days" role="group" aria-label="Choose a day"></div>
+  <div class="ctl"><button id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500z"/></svg><span>Play the day</span></button><button id="back" hidden>Back to now</button><p>Drag across the day and the sky follows.</p></div>
+  <div class="grid" id="grid">
+    <div class="lab axis-l"></div><div class="cell axis" id="axis"></div>
+    <div class="lab"><h2>Temperature</h2><p id="tText"></p></div><div class="cell" id="cTemp"></div>
+    <div class="lab"><h2>Rain</h2><p id="rText"></p></div><div class="cell" id="cRain"></div>
+    <div class="lab"><h2>Washing</h2><p id="wText"></p></div><div class="cell strip" id="cWash"></div>
+    <div class="lab"><h2>Going outside</h2><p id="oText"></p></div><div class="cell strip" id="cOut"></div>
+    <div class="lab"><h2>Air</h2><p id="aText"></p></div><div class="cell strip" id="cAir"></div>
+    <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0"><div class="head" id="head"><b id="headT"></b></div></div>
+  </div>
+</section>
+
+<section class="part" id="ten">
+  <div class="intro"><h2>Next ten days</h2><p id="tenText"></p></div>
+  <div class="tbl" id="tenList"></div>
+  <p class="key"><span class="k k1">Europe’s model</span><span class="k k2">America’s model</span><span class="k k3">Germany’s model</span><span>Three weather services each predict the day’s high. Close together means you can trust it.</span></p>
+</section>
+
+<section class="part duo">
+  <div><h2 id="numHead">The numbers</h2><dl class="nums" id="nums"></dl></div>
+  <div id="airBox"><h2>What’s in the air</h2><p id="airText"></p><div class="pol" id="pol"></div><p class="key"><span>The line marks the World Health Organization guideline.</span></p></div>
+</section>
+
+<section class="part" id="normal">
+  <div class="intro"><h2 id="nHead">What’s normal here</h2><p id="nText"></p></div>
+  <div class="fig" id="year"></div>
+</section>
+
+<section class="part" id="river" hidden>
+  <div class="intro"><h2>The river</h2><p id="vText"></p></div>
+  <div class="fig" id="flow"></div>
+</section>
+
+<footer class="part foot">
+  <details><summary>How the washing estimate works</summary><p>Water leaves cloth faster in dry, moving air and in sunshine. For every hour I use the forecast air dryness, wind and solar energy to work out how much water a line of clothes loses, and count until a wrung cotton shirt is dry. If rain is likely before then, the answer is no. Treat it as a good guess: thick jeans take about twice as long.</p></details>
+  <p>Forecasts, air quality, river flow and past records come from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Forecasts can be wrong. For storms, floods and heatwaves, follow your local weather office.</p>
+  <p>Made by <a href="https://raghavendrakothapalli.in" target="_blank" rel="noopener">Raghavendra Kothapalli</a>. <a href="https://github.com/RaghavendraKothapalli/weather-app" target="_blank" rel="noopener">Source code</a></p>
+</footer>
+</main>
+<script src="logic.js"></script><script src="scene.js"></script><script src="app.js"></script>
+</body>
+</html>

@@ -1,41 +1,60 @@
-Weather App
-A simple command-line Python application that fetches and displays current weather data for a user-specified city using the OpenWeatherMap API. The app shows temperature (in Celsius), humidity, and weather conditions.
+# Clothesline
 
-Features
-Fetches real-time weather data for any city.
-Displays temperature, humidity, and weather description.
-Handles errors for invalid city names or network issues.
-Easy-to-use command-line interface.
+Weather you can hang washing by. You see a terrace under your town’s real sky, with clothes on the line that move with the real wind. Drag through the day and the sun, clouds, rain and moon follow the forecast.
 
-Prerequisites
-Python 3.6 or higher installed
-Visual Studio Code (VS Code) with the Python extension installed
-An active internet connection
-OpenWeatherMap API key (already embedded in the code)
+![Clothesline showing clear weather over Kovvur](screenshots/day.jpg)
 
-Setup
+## What it does
 
-1.Download the Project:
-Save the project files (weather_app.py, README.md, requirements.txt) to a folder on your computer.
+- **Answers, not just numbers.** When to hang clothes and how long a shirt takes to dry, whether you need an umbrella, and when it’s comfortable outside.
+- **A live scene.** The sun and moon sit where they really are for that place and time. Cloth moves with the forecast wind, gets wet in rain, and dims at night.
+- **Shows how sure it is.** Compares the European, American and German weather models for ten days and says when they stop agreeing.
+- **Knows what’s normal.** Compares today with ten years of records for the same date.
+- **Air and river.** Fine dust, ozone and other pollutants against World Health Organization guidelines, and the flow of the largest nearby river.
+- **Works anywhere.** Search any town, save places, use your location, switch °C and °F, install it on a phone, and open the last forecast offline.
 
-2.Open in VS Code:
-Launch VS Code.
-Go to File > Open Folder and select the project folder containing the files.
+| Storm | Night |
+| --- | --- |
+| ![Rain and wind](screenshots/storm.jpg) | ![Clear night with a full moon](screenshots/night.jpg) |
 
-3.Install Dependencies:
-Ensure the Python extension is installed in VS Code (available in the Extensions view: Ctrl+Shift+X).
-Open requirements.txt in VS Code.
-If prompted by VS Code, click "Install" to add the requests library, or use the Python extension's dependency installation feature.
-Alternatively, ensure the requests library is available in your Python environment.
+## Run it
 
-4.Verify API Key:
-The weather_app.py file includes an OpenWeatherMap API key. If you need to use a different key, sign up at OpenWeatherMap, obtain a free API key, and replace the api_key value in weather_app.py.
+There is no build step, no API key and nothing to install. Download the folder and open `index.html`, or serve it:
 
-Running the App
+```
+python -m http.server
+```
 
-Open weather_app.py in VS Code.
-Click the "Run Python File" button (a play icon) in the top-right corner of the editor.
-A terminal window will appear in VS Code with the app running.
-Follow the prompts:
-Enter a city name (e.g., "London") to see the weather.
-Type "quit" to exit the app.
+A small terminal version is included too:
+
+```
+python weather_app.py Kovvur
+```
+
+## Tests
+
+The weather logic lives in `logic.js`, apart from the page. The tests cover sun and moon positions, drying time, advice, model agreement and yearly normals. With Node 18 or newer:
+
+```
+node --test
+```
+
+## Files
+
+| File | What’s in it |
+| --- | --- |
+| `logic.js` | Sun, moon, drying time, advice and normals |
+| `scene.js` | The sky, cloth and rain, in plain WebGL |
+| `app.js` | Fetching, charts, search and controls |
+| `sw.js` | Offline support |
+| `weather_app.py` | Terminal version, Python standard library only |
+
+## Good to know
+
+- Drying time is an estimate from air dryness, wind and sunshine. It hasn’t been measured against real clothes yet.
+- River flow comes from a global model with a grid of about 5 km, so small rivers won’t show.
+- Don’t use this app for safety decisions in storms, floods or heatwaves. Follow your local weather office.
+
+Weather, air quality, river and past data: [Open-Meteo](https://open-meteo.com/), CC BY 4.0.
+
+Made by [Raghavendra Kothapalli](https://raghavendrakothapalli.in).
