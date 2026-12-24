@@ -47,7 +47,7 @@
 
   function shape(p, fc, air) {
     const d = fc.daily, days = d.time.map((s, i) => ({ start: s, end: d.time[i + 1] || s + 24 * H, sunrise: d.sunrise[i], sunset: d.sunset[i], max: d.temperature_2m_max[i], min: d.temperature_2m_min[i], code: d.weather_code[i], mm: d.precipitation_sum[i] || 0, pop: d.precipitation_probability_max[i] || 0 })).filter(x => x.max !== null);
-    const hours = W.mergeHours(fc, air).filter(h => isFinite(h.temp)); return { p, off: fc.utc_offset_seconds, days, hours, cur: fc.current, air, got: Date.now() };
+    const hours = W.mergeHours(fc, air).filter(h => isFinite(h.temp)); for (const x of days) x.code = W.dayCode(hours, x); return { p, off: fc.utc_offset_seconds, days, hours, cur: fc.current, air, got: Date.now() };
   }
 
   async function open(p, quiet) {

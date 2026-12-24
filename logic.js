@@ -197,6 +197,14 @@
   const compass = d => ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][Math.round(d / 45) % 8];
   const plain = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
+  /* One fair symbol for a day. The service reports the worst hour, which turns a sunny day grey. */
+  function dayCode(hours, day) {
+    const all = hours.filter(h => h.t >= day.start && h.t < day.end), lit = all.filter(h => h.t >= day.sunrise - HOUR && h.t < day.sunset); if (!lit.length) return day.code;
+    const wet = all.filter(h => isWet(h) && CODES[h.code] && ["rain", "snow", "storm"].includes(kindOf(h.code))); if (wet.length) return Math.max(...wet.map(h => h.code));
+    if (lit.filter(h => kindOf(h.code) === "fog").length >= 3) return 45;
+    const c = lit.reduce((a, h) => a + h.cloud, 0) / lit.length; return c < 15 ? 0 : c < 35 ? 1 : c < 70 ? 2 : 3;
+  }
+
   /* How far apart the three weather models are for one day */
   function agree(highs, rain) {
     const v = (highs || []).filter(x => x !== null && x !== undefined); if (v.length < 2) return null;
@@ -214,5 +222,5 @@
     return b.map((_, i) => { const near = []; for (let k = -7; k <= 7; k++) near.push(...b[(i + k + 366) % 366]); const n = near.length || 1, sum = j => near.reduce((a, x) => a + x[j], 0) / n; return { hi: r1(sum(0)), lo: r1(sum(1)), rain: r1(sum(2)), top: Math.max(...near.map(x => x[0])), low: Math.min(...near.map(x => x[1])) }; });
   }
 
-  return { HOUR, CODES, describe, kindOf, mergeHours, at, isWet, dryRate, dryTime, ranges, clock, dayName, dateName, planDay, airLevel, outlook, sun, moon, moonName, compass, plain, offsetDate, agree, normals, doy };
+  return { HOUR, CODES, describe, kindOf, mergeHours, at, isWet, dryRate, dryTime, ranges, clock, dayName, dateName, planDay, airLevel, outlook, sun, moon, moonName, compass, plain, offsetDate, agree, normals, doy, dayCode };
 });

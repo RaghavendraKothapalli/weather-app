@@ -54,3 +54,7 @@ test("normals use the days around each date, across new year too", () => {
   const n = W.normals({ time, temperature_2m_max: hi, temperature_2m_min: hi.map(x => x - 8), precipitation_sum: hi.map(() => 1) });
   assert.equal(n.length, 366); assert.equal(n[0].hi, 20); assert.equal(n[W.doy(6, 1)].hi, 30); assert.equal(n[W.doy(6, 1)].lo, 22); assert.ok(n[W.doy(1, 29)].hi === 30);
 });
+test("one cloudy hour does not make a grey day", () => {
+  const d = { ...day, code: 3 }; assert.equal(W.kindOf(W.dayCode(dayOf(i => (i === 16 ? { cloud: 100, code: 3 } : {})), d)), "clear");
+  assert.equal(W.dayCode(dayOf(() => ({ cloud: 90, code: 3 })), d), 3); assert.equal(W.dayCode(dayOf(i => (i === 15 ? { pop: 60, mm: 2, code: 63 } : {})), d), 63);
+});
